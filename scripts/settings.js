@@ -1,269 +1,34 @@
-function darkOn() {
-  document
-    .querySelectorAll(
-      "body, h1, h2, h3, h4, p, a, li, button, input, section, div, img",
-    )
-    .forEach((element) => {
-      element.style.backgroundColor = "#121212";
-      element.style.color = "#ffffff";
-      if (
-        element.id === "mathLink" ||
-        element.id === "physicsLink" ||
-        element.id === "japLink" ||
-        element.id === "csLink" ||
-        element.id === "extraThings"
-      ) {
-        element.style.color = "#ffffff";
-        element.addEventListener("mouseover", function () {
-          element.style.color = "#bb86fc";
-        });
-        element.addEventListener("mouseout", function () {
-          element.style.color = "#ffffff";
-        });
-      } else if (element.id === "socials") {
-        element.addEventListener("mouseover", function () {
-          element.style.backgroundColor = "#45a049";
-        });
-        element.addEventListener("mouseout", function () {
-          element.style.backgroundColor = "#121212";
-        });
-      } else if (element.id === "navi2" || element.id === "arrImg") {
-        element.style.backgroundColor = "#121212";
-        element.style.borderColor = "white";
-      } else if (
-        element.id === "goBack" ||
-        element.id === "goBackToTop" ||
-        element.id === "downloadArchIso"
-      ) {
-        element.style.borderColor = "#121212";
-      }
-    });
+(() => {
+"use strict";
+const root=document.documentElement;
+const store={get(key,fallback=null){try{return localStorage.getItem(key)??fallback}catch{return fallback}},set(key,value){try{localStorage.setItem(key,value)}catch{/* Keep current-page preference. */}}};
+function setTheme(value){
+ const theme=value==="dark"?"dark":"light";root.dataset.theme=theme;store.set("theme",theme);
+ const toggle=document.getElementById("enDark");if(toggle)toggle.checked=theme==="dark";
+ const icon=document.getElementById("theFaviCon")||document.getElementById("mainFaviCon");
+ if(icon)icon.href=window.location.pathname.includes("/html/")?`../assets/favicon${theme==="dark"?"2":"1"}.png`:`assets/favicon${theme==="dark"?"2":"1"}.png`;
 }
-
-function darkOff() {
-  document
-    .querySelectorAll(
-      "body, h1, h2, h3, h4, p, a, li, button, input, section, div",
-    )
-    .forEach((element) => {
-      element.style.backgroundColor = "";
-      element.style.color = "";
-      if (element.tagName === "A") {
-        element.style.color = "";
-      }
-    });
+function setCopying(enabled){root.classList.toggle("copy-disabled",!enabled);store.set("copyState",enabled?"on":"off");const toggle=document.getElementById("enCopy");if(toggle)toggle.checked=enabled}
+function initializeMusic(){
+ const toggle=document.getElementById("music"),audio=document.getElementById("mainAudio"),slider=document.getElementById("volSet"),value=document.getElementById("setVal"),
+ volumeRow=document.getElementById("volume"),fileRow=document.getElementById("selectMusic"),fileInput=document.getElementById("musicInput"),play=document.getElementById("playMusicBut");
+ if(!toggle||!audio)return;let selectedUrl=null;const show=enabled=>{if(volumeRow)volumeRow.hidden=!enabled;if(fileRow)fileRow.hidden=!enabled};
+ const saved=Number(store.get("volume","0.5"));audio.volume=Number.isFinite(saved)?Math.min(1,Math.max(0,saved)):.5;
+ if(slider)slider.value=String(Math.round(audio.volume*100));if(value)value.textContent=Math.round(audio.volume*100)+"%";
+ toggle.checked=store.get("musicState","not")==="working";show(toggle.checked);if(toggle.checked)audio.play().catch(()=>{});
+ toggle.addEventListener("change",()=>{show(toggle.checked);store.set("musicState",toggle.checked?"working":"not");if(toggle.checked)audio.play().catch(()=>{toggle.checked=false;show(false);store.set("musicState","not")});else{audio.pause();audio.currentTime=0}});
+ slider?.addEventListener("input",()=>{audio.volume=Number(slider.value)/100;store.set("volume",String(audio.volume));if(value)value.textContent=slider.value+"%"});
+ fileInput?.addEventListener("change",()=>{const file=fileInput.files?.[0];if(!file)return;if(selectedUrl)URL.revokeObjectURL(selectedUrl);selectedUrl=URL.createObjectURL(file);audio.src=selectedUrl});
+ play?.addEventListener("click",()=>audio.play().catch(()=>{}));window.addEventListener("pagehide",()=>{if(selectedUrl)URL.revokeObjectURL(selectedUrl)},{once:true});
 }
-
-function darkMode() {
-  const enDark = document.getElementById("enDark");
-  const theFaviCon = document.getElementById("theFaviCon");
-  const mainFaviCon = document.getElementById("mainFaviCon");
-
-  window.addEventListener("DOMContentLoaded", function () {
-    const savedTheme = localStorage.getItem("theme");
-    if (savedTheme === "dark") {
-      darkOn();
-      if (mainFaviCon) {
-        mainFaviCon.href = "assets/favicon2.png";
-      } else if (theFaviCon) {
-        theFaviCon.href = "../assets/favicon2.png";
-      }
-      if (enDark) enDark.checked = true;
-    } else {
-      darkOff();
-      if (mainFaviCon) {
-        mainFaviCon.href = "assets/favicon1.png";
-      } else if (theFaviCon) {
-        theFaviCon.href = "../assets/favicon1.png";
-      }
-      if (enDark) enDark.checked = false;
-    }
-  });
-
-  if (enDark) {
-    enDark.addEventListener("change", () => {
-      if (enDark.checked) {
-        darkOn();
-        localStorage.setItem("theme", "dark");
-      } else {
-        darkOff();
-        localStorage.setItem("theme", "light");
-      }
-    });
-  }
+function initialize(){
+ setTheme(store.get("theme","light"));setCopying(store.get("copyState","off")==="on");
+ document.getElementById("enDark")?.addEventListener("change",event=>setTheme(event.currentTarget.checked?"dark":"light"));
+ document.getElementById("enCopy")?.addEventListener("change",event=>setCopying(event.currentTarget.checked));
+ const fonts=["Inter","Arial","Georgia","Helvetica","Tahoma","Times New Roman"],selector=document.getElementById("fontSelector"),saved=store.get("font","Inter"),selected=fonts.includes(saved)?saved:"Inter";
+ root.style.setProperty("--site-font",`"${selected}",ui-sans-serif,system-ui,sans-serif`);
+ if(selector){selector.value=selected;selector.addEventListener("change",()=>{const font=fonts.includes(selector.value)?selector.value:"Inter";root.style.setProperty("--site-font",`"${font}",ui-sans-serif,system-ui,sans-serif`);store.set("font",font)})}
+ initializeMusic();
 }
-
-function copyOn() {
-  document
-    .querySelectorAll(
-      "body, h1, h2, h3, h4, p, a, li, button, input, section, div",
-    )
-    .forEach((element) => {
-      element.style.userSelect = "text";
-    });
-  console.log("Copying is turned on");
-}
-
-function copyOff() {
-  document
-    .querySelectorAll(
-      "body, h1, h2, h3, h4, p, a, li, button, input, section, div",
-    )
-    .forEach((element) => {
-      element.style.userSelect = "none";
-    });
-  console.log("Copying is turned off");
-}
-
-function copyEn() {
-  const enCopy = document.getElementById("enCopy");
-
-  window.addEventListener("DOMContentLoaded", function () {
-    const copyState = localStorage.getItem("copyState");
-    if (copyState === "on") {
-      copyOn();
-      if (enCopy) enCopy.checked = true;
-    } else {
-      copyOff();
-      if (enCopy) enCopy.checked = false;
-    }
-  });
-
-  if (enCopy) {
-    enCopy.addEventListener("change", () => {
-      if (enCopy.checked) {
-        copyOn();
-        localStorage.setItem("copyState", "on");
-      } else {
-        copyOff();
-        localStorage.setItem("copyState", "off");
-      }
-    });
-  }
-}
-
-function displayOthers() {
-  volSet.style.display = "flex";
-  setVal.style.display = "flex";
-  selectMusic.style.display = "flex";
-  volume.style.display = "flex";
-}
-
-function removeOthers() {
-  volSet.style.display = "none";
-  setVal.style.display = "none";
-  selectMusic.style.display = "none";
-  volume.style.display = "none";
-}
-
-function musicOn() {
-  const music = document.getElementById("music");
-  const volSet = document.getElementById("volSet");
-  const setVal = document.getElementById("setVal");
-  const volume = document.getElementById("volume");
-  var mainAudio = document.getElementById("mainAudio");
-  const musicInput = document.getElementById("musicInput");
-  const playMusicBut = document.getElementById("playMusicBut");
-  const musicState = localStorage.getItem("musicState");
-  let selectedFile = null;
-
-  window.addEventListener("DOMContentLoaded", function () {
-    if (music) {
-      if (musicState === "working") {
-        displayOthers();
-        console.log("Music is on");
-        music.checked = true;
-        mainAudio.play();
-      } else {
-        removeOthers();
-        music.checked = false;
-        console.log("Music is not on");
-      }
-
-      music.addEventListener("change", () => {
-        if (music.checked) {
-          mainAudio.play();
-          mainAudio.volume = volSet.value / 100;
-          displayOthers();
-          localStorage.setItem("musicState", "working");
-        } else {
-          mainAudio.pause();
-          mainAudio.currentTime = 0;
-          removeOthers();
-          localStorage.setItem("musicState", "not");
-        }
-      });
-    }
-
-    if (volSet) {
-      const savedVolume = localStorage.getItem("volume") || 0.5;
-      mainAudio.volume = savedVolume;
-      volSet.value = savedVolume * 100;
-
-      volSet.addEventListener("change", () => {
-        mainAudio.volume = volSet.value / 100;
-        localStorage.setItem("volume", volSet.value / 100);
-        if (setVal) {
-          setVal.textContent = `${volSet.value}%`;
-        }
-      });
-    }
-
-    if (musicInput) {
-      musicInput.addEventListener("change", () => {
-        const files = musicInput.files;
-        if (files.length > 0) {
-          selectedFile = files[0];
-          console.log(`Selected File: ${selectedFile.name}`);
-          console.log(`File Size: ${selectedFile.size} bytes`);
-          console.log(`File Type: ${selectedFile.type}`);
-        }
-      });
-    }
-
-    if (playMusicBut) {
-      playMusicBut.addEventListener("click", () => {
-        console.log(selectedFile);
-        if (selectedFile) {
-          const fileURL = URL.createObjectURL(selectedFile);
-          mainAudio.src = fileURL;
-          mainAudio.play();
-          console.log("Successfully playing file");
-        } else {
-          console.log("No file selected");
-        }
-      });
-    }
-  });
-}
-
-function runChanger(font) {
-  document.querySelectorAll("*").forEach((element) => {
-    element.style.fontFamily = font;
-  });
-  console.log(`Current font: ${font}`);
-}
-
-function saveFont(font) {
-  localStorage.setItem("font", font);
-  runChanger(font);
-}
-
-function changeFont() {
-  const savedFont = localStorage.getItem("font") || "Arial"; // Default font
-  runChanger(savedFont);
-
-  const fontSelector = document.getElementById("fontSelector");
-  if (fontSelector) {
-    fontSelector.value = savedFont;
-    fontSelector.addEventListener("change", () => {
-      const selectedFont = fontSelector.value;
-      saveFont(selectedFont);
-    });
-  }
-}
-
-darkMode();
-copyEn();
-musicOn();
-window.addEventListener("DOMContentLoaded", changeFont());
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",initialize,{once:true});else initialize();
+})();

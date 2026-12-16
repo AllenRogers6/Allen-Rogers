@@ -33,7 +33,7 @@ body {
   margin: 0;
   background: var(--page-background);
   color: var(--text);
-  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family: var(--site-font, Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
   line-height: 1.55;
 }
 
@@ -383,3 +383,8 @@ select {
     animation-iteration-count: 1 !important;
   }
 }
+
+.projects-nav{display:flex;flex-wrap:wrap;gap:7px;margin-top:20px;padding-top:15px;border-top:1px solid var(--border)}
+.projects-nav a{padding:7px 10px;border-radius:8px;color:var(--muted);font-size:.84rem;font-weight:650;text-decoration:none}
+.projects-nav a:hover{background:var(--tag-background);color:var(--accent)}
+@media(max-width:700px){.projects-nav{gap:3px}.projects-nav a{padding:7px}}

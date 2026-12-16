@@ -1,64 +1,14 @@
-<!doctype html>
-<html>
-  <head>
-    <link rel="stylesheet" href="../css/settings.css" />
-    <link rel="icon" href="../assets/favicon1.png" id="theFaviCon" />
-  </head>
-  <header>
-    <h1 id="setHeader">Settings</h1>
-  </header>
-  <body>
-    <section class="sets1">
-      <ul id="ul1">
-        <li>Dark mode <input id="enDark" type="checkbox" /></li>
-        <li>Enable copying <input id="enCopy" type="checkbox" /></li>
-      </ul>
-    </section>
-    <section class="sets2">
-      <ul id="ul2">
-        <li>Music player <input id="music" type="checkbox" /></li>
-        <li id="volume">
-          <input
-            type="range"
-            id="volSet"
-            min="0"
-            max="100"
-            step="1"
-            value="50"
-          /><span id="setVal">50</span>
-        </li>
-        <script>
-          const volSet = document.getElementById("volSet");
-          const setVal = document.getElementById("setVal");
-
-          volSet.addEventListener("input", () => {
-            setVal.textContent = volSet.value;
-          });
-        </script>
-        <li id="selectMusic">
-          <input type="file" id="musicInput" accept="audio/*" />
-          <button id="playMusicBut">Play</button>
-        </li>
-        <li>
-          Font-style
-          <select id="fontSelector">
-            <option value="Arial">Arial</option>
-            <option value="Times New Roman">Times New Roman</option>
-            <option value="Helvetica">Helvetica</option>
-            <option value="Tahoma">Tahoma</option>
-            <option value="Roboto" id="rbFont">Roboto</option>
-          </select>
-        </li>
-      </ul>
-    </section>
-  </body>
-  <footer>
-    <audio
-      id="mainAudio"
-      src="../misc/Karajan - Mozart Requiem in D Minor K626 08 - III. SEQUENZ No. 6 Lacrimosa.mp3"
-      loop
-    ></audio>
-    <a href="../index.html" id="goBack">back?</a>
-  </footer>
-  <script src="../scripts/settings.js"></script>
-</html>
+<!doctype html><html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Settings — Allen-Rogers</title><link rel="icon" href="../assets/favicon1.png" id="theFaviCon"/><link rel="stylesheet" href="../css/site.css"/></head>
+<body class="site-page"><div class="site-shell"><header class="site-topbar"><a class="site-brand" href="../index.html"><span class="site-brand__name">things.</span><span class="site-brand__byline">Allen-Rogers</span></a>
+<nav class="site-nav" aria-label="Main navigation"><a href="../index.html">Home</a><a href="page2.html">Index</a><a href="page3.html">Projects</a><a href="page4.html">Extras</a></nav><a class="site-settings-link" href="settings.html" aria-current="page">Settings</a></header>
+<main class="site-main"><header class="site-page-header"><p class="site-eyebrow">Preferences</p><h1>Settings</h1><p class="site-page-intro">Manage the appearance and optional media features of this website.</p></header>
+<div class="site-settings-grid"><section class="site-settings-section"><h2>Appearance</h2><ul>
+<li><label for="enDark">Dark mode</label><input id="enDark" type="checkbox"/></li>
+<li><label for="fontSelector">Font style</label><select id="fontSelector"><option>Inter</option><option>Arial</option><option>Georgia</option><option>Helvetica</option><option>Tahoma</option><option>Times New Roman</option></select></li>
+<li><label for="enCopy">Enable text selection</label><input id="enCopy" type="checkbox"/></li></ul></section>
+<section class="site-settings-section"><h2>Music player</h2><ul><li><label for="music">Enable music</label><input id="music" type="checkbox"/></li>
+<li id="volume" hidden><label for="volSet">Volume <span id="setVal">50%</span></label><input type="range" id="volSet" min="0" max="100" step="1" value="50"/></li>
+<li id="selectMusic" hidden><label for="musicInput">Choose audio</label><input type="file" id="musicInput" accept="audio/*"/><button id="playMusicBut" type="button">Play selected audio</button></li></ul>
+<audio id="mainAudio" src="../assets/Karajan - Mozart Requiem in D Minor K626 08 - III. SEQUENZ No. 6 Lacrimosa.mp3" loop preload="none"></audio></section></div></main>
+<footer class="site-footer"><a href="../index.html">Home</a><a href="page3.html">Projects</a><a href="page4.html">Extras</a><span>© Allen-Rogers</span></footer></div><script src="../scripts/settings.js" defer></script></body></html>

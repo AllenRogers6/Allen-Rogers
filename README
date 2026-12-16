@@ -1,41 +1,25 @@
 # Allen-Rogers website
 
-This repository contains the static personal website. The projects page combines a small editable catalog with automatic discovery of public GitHub repositories.
+A static personal website with a shared responsive design system and a GitHub-backed project catalog.
 
-## How the projects page works
+## Pages and styling
 
-The page at html/projectList.html loads scripts/projectList.mjs. It combines:
+All pages use `css/site.css` for shared layout, navigation, typography, cards, responsive behavior, and theme variables. The project catalog at `html/projectList.html` keeps its dedicated card and filtering styles in `css/projectList.css`, using the same theme and font tokens.
 
-- Public repositories owned by the GitHub account configured in scripts/projects.config.mjs.
-- Site-hosted or manually curated projects from the manualProjects array in that same file.
+The project catalog combines manually curated site pages with public GitHub repositories discovered at runtime. GitHub discovery is configured in `scripts/projects.config.mjs`; no browser token or private repository data is exposed.
 
-The GitHub integration uses the public GitHub REST API directly from the browser. It does not need a server, API token, or secret in the repository. It can only discover public repositories. Private repositories are intentionally not exposed by the public page; add a project manually only when its name and description are appropriate to publish.
+## Add a project
 
-## Add or curate a project
+Add an object to `manualProjects` in `scripts/projects.config.mjs` to add a manually curated entry. Add an entry to `repositoryOverrides` to customize an automatically discovered public repository.
 
-To add a project that is not discovered from the public GitHub account, append an entry to manualProjects in scripts/projects.config.mjs:
+## Preferences
 
-    {
-      id: "my-project",
-      name: "My project",
-      description: "A short summary of what it does.",
-      href: "https://example.com/project",
-      category: "Developer tools",
-      tags: ["JavaScript", "Automation"],
-      repoUrl: "https://github.com/AllenRogers6/my-project",
-      demoUrl: "https://example.com/demo",
-    }
-
-Only id, name, and href are required. href can be a page path relative to html/projectList.html or an absolute HTTPS URL. Omit repoUrl or demoUrl when they do not apply.
-
-New public repositories appear automatically. To customize one, add an override keyed by its repository name under repositoryOverrides. Use github.excludeRepositories to hide repositories such as this website itself. Forks and archived repositories are excluded by default; those options can be changed in the same configuration file.
-
-The UI, GitHub response normalization, and editable project data are kept in separate files so the project list can be extended without changing its HTML or presentation logic.
+The shared settings script supports light/dark themes, font choice, text selection, and the optional music player. Preferences are stored locally in the browser.
 
 ## Tests
 
-Run the GitHub integration tests with Node.js:
+Run the GitHub project integration tests with Node.js:
 
     node --test tests/githubProjects.test.mjs
 
-Serve the site over HTTP when testing it in a browser. ES modules and browser fetch are not supported consistently when opening the page directly through file://.
+Serve the site over HTTP when testing it in a browser; module scripts and fetch are not consistently supported from `file://`.

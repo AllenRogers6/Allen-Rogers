@@ -1,49 +1,31 @@
-const allAnchors = document.querySelectorAll("a");
+(() => {
+  "use strict";
 
-allAnchors.forEach((anchor) => {
-  if (
-    anchor.id === "downloadArchIso" ||
-    anchor.id === "goBack" ||
-    anchor.id === "goBackToTop"
-  )
-    return;
+  const copyableCommands = document.querySelectorAll(".site-card a:not([href])");
 
-  anchor.addEventListener("click", function (event) {
-    event.preventDefault();
-
-    const textToCopy = anchor.textContent.trim();
-
-    if (textToCopy) {
-      navigator.clipboard
-        .writeText(textToCopy)
-        .then(() => {
-          alert(`Copied: "${textToCopy}"`);
-        })
-        .catch((err) => {
-          console.error("Failed to copy text: ", err);
-        });
-    } else {
-      alert("No text found.");
-    }
+  copyableCommands.forEach((command) => {
+    command.addEventListener("click", async () => {
+      const text = command.textContent.trim();
+      if (!text) return;
+      try {
+        await navigator.clipboard.writeText(text);
+        alert(`Copied: "${text}"`);
+      } catch (error) {
+        console.error("Failed to copy command:", error);
+        alert("Unable to copy this command. Check clipboard permissions.");
+      }
+    });
   });
-});
 
-const goBackToTop = document.getElementById("goBackToTop");
-
-window.onscroll = function () {
-  if (
-    document.body.scrollTop > 200 ||
-    document.documentElement.scrollTop > 200
-  ) {
-    goBackToTop.style.display = "block";
-  } else {
-    goBackToTop.style.display = "none";
+  const backToTop = document.getElementById("goBackToTop");
+  if (backToTop) {
+    const updateVisibility = () => {
+      backToTop.style.display = window.scrollY > 200 ? "block" : "none";
+    };
+    window.addEventListener("scroll", updateVisibility, { passive: true });
+    backToTop.addEventListener("click", () => {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+    updateVisibility();
   }
-};
-
-function scrollToTop() {
-  window.scrollTo({
-    top: 0,
-    behavior: "smooth",
-  });
-}
+})();

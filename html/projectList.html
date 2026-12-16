@@ -1,27 +1,76 @@
-<!DOCTYPE >
-<html>
+<!doctype html>
+<html lang="en">
   <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="A collection of software projects, experiments, and work from GitHub."
+    />
+    <title>Projects</title>
     <link rel="stylesheet" href="../css/projectList.css" />
     <link rel="icon" href="../assets/favicon1.png" id="theFaviCon" />
   </head>
-
   <body>
-    <ul class="ulOfSec">
-      <li><a href="mockLotLink.html">Mock-Lottery-Ticket</a></li>
-      <li><a href="gunGame.html">Gun-playing-game</a></li>
-      <li><a href="basicCalc.html">verybasiccalculator</a></li>
-      <li><a href="logInLink.html"> simple-login-signup-no-db-</a></li>
-      <li><a href="mem.html">memory</a></li>
-      <li>
-        <a href="gunGame2.html">Gun-playing-game-Rewrite-temp-scrapped</a>
-      </li>
-      <li><a href="intsKeyboard.html">model-interrupt-for-keyboards </a></li>
-      <li><a href="os.html">cobraOS</a></li>
-      <li><a href="prime.html">primes</a></li>
-      <li><a href="apStatsReview.html">AP stats review</a></li>
-      <li><a href="okx.html">okx</a></li>
-    </ul>
+    <main class="projects-shell">
+      <header class="projects-header">
+        <a class="back-link" href="page3.html">Back to projects</a>
+        <p class="eyebrow">Work and experiments</p>
+        <div class="projects-heading">
+          <div>
+            <h1>Projects</h1>
+            <p class="page-intro">
+              A collection of software projects and experiments. Public GitHub
+              repositories appear automatically alongside the projects hosted here.
+            </p>
+          </div>
+          <a
+            id="githubProfileLink"
+            class="github-profile-link"
+            href="https://github.com/AllenRogers6"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            GitHub profile <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </header>
+
+      <section class="project-toolbar" aria-label="Project filters">
+        <label class="search-control" for="projectSearch">
+          <span>Search projects</span>
+          <input
+            id="projectSearch"
+            type="search"
+            placeholder="Search by name, description, or tag"
+            autocomplete="off"
+          />
+        </label>
+        <label class="source-control" for="projectSource">
+          <span>Source</span>
+          <select id="projectSource">
+            <option value="all">All projects</option>
+            <option value="github">GitHub repositories</option>
+            <option value="manual">Site projects</option>
+          </select>
+        </label>
+        <button id="refreshProjects" class="refresh-button" type="button">
+          Refresh GitHub
+        </button>
+      </section>
+
+      <p id="projectStatus" class="project-status" role="status" aria-live="polite">
+        Loading projects…
+      </p>
+      <section id="projectsGrid" class="project-grid" aria-label="Projects"></section>
+      <p id="emptyState" class="empty-state" hidden></p>
+
+      <footer class="projects-footer">
+        <a href="page3.html">Back</a>
+      </footer>
+    </main>
+
+    <script type="module" src="../scripts/projectList.mjs"></script>
+    <script src="../scripts/settings.js"></script>
   </body>
-  <a href="page3.html" id="goBack">back?</a>
-  <script src="../scripts/settings.js"></script>
 </html>

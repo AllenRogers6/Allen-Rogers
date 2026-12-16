@@ -96,8 +96,30 @@ test("fetches the configured account's public repositories with bounded page siz
   assert.equal(endpoint.searchParams.get("type"), "owner");
   assert.equal(endpoint.searchParams.get("sort"), "updated");
   assert.equal(endpoint.searchParams.get("per_page"), "100");
+  assert.equal(endpoint.searchParams.get("page"), "1");
   assert.equal(requestOptions.headers.Accept, "application/vnd.github+json");
   assert.equal(projects.length, 1);
+});
+
+test("loads additional repository pages when the account has more than one page", async () => {
+  const requestedPages = [];
+  const projects = await fetchGitHubProjects(
+    { ...config, github: { ...config.github, perPage: 2 } },
+    async (url) => {
+      const page = Number(new URL(url).searchParams.get("page"));
+      requestedPages.push(page);
+      const results = page === 1
+        ? [
+            repository({ name: "first-project", full_name: "AllenRogers6/first-project" }),
+            repository({ name: "second-project", full_name: "AllenRogers6/second-project" }),
+          ]
+        : [repository({ name: "third-project", full_name: "AllenRogers6/third-project" })];
+      return { ok: true, json: async () => results };
+    },
+  );
+
+  assert.deepEqual(requestedPages, [1, 2]);
+  assert.equal(projects.length, 3);
 });
 
 test("reports GitHub rate limiting with a useful message", async () => {

@@ -65,7 +65,7 @@ export function normalizeGitHubRepositories(repositories, config = {}) {
     });
 }
 
-/** Fetch public repositories for the configured account without a browser token. */
+/** Fetch every page of public repositories without exposing a browser token. */
 export async function fetchGitHubProjects(config, fetchImpl = globalThis.fetch) {
   const owner = normalizeText(config?.github?.owner);
   if (!/^[A-Za-z0-9-]+$/.test(owner)) {
@@ -82,22 +82,36 @@ export async function fetchGitHubProjects(config, fetchImpl = globalThis.fetch) 
   endpoint.searchParams.set("sort", "updated");
   endpoint.searchParams.set("per_page", String(pageSize));
 
-  const response = await fetchImpl(endpoint.toString(), {
-    headers: {
-      Accept: "application/vnd.github+json",
-      "X-GitHub-Api-Version": "2022-11-28",
-    },
-    cache: "no-store",
-  });
+  const repositories = [];
+  let page = 1;
 
-  if (!response.ok) {
-    const remaining = response.headers?.get?.("x-ratelimit-remaining");
-    if (response.status === 403 && remaining === "0") {
-      throw new Error("GitHub's public API rate limit has been reached. Try again later.");
+  while (true) {
+    endpoint.searchParams.set("page", String(page));
+    const response = await fetchImpl(endpoint.toString(), {
+      headers: {
+        Accept: "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28",
+      },
+      cache: "no-store",
+    });
+
+    if (!response.ok) {
+      const remaining = response.headers?.get?.("x-ratelimit-remaining");
+      if (response.status === 403 && remaining === "0") {
+        throw new Error("GitHub's public API rate limit has been reached. Try again later.");
+      }
+      throw new Error("GitHub returned HTTP " + response.status + ".");
     }
-    throw new Error("GitHub returned HTTP " + response.status + ".");
+
+    const pageRepositories = await response.json();
+    if (!Array.isArray(pageRepositories)) {
+      throw new TypeError("GitHub returned an unexpected repository response.");
+    }
+
+    repositories.push(...pageRepositories);
+    if (pageRepositories.length < pageSize) break;
+    page += 1;
   }
 
-  const repositories = await response.json();
   return normalizeGitHubRepositories(repositories, config);
 }
